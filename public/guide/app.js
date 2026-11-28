@@ -227,6 +227,26 @@ document.querySelector(".language-grid").innerHTML=Object.entries(localeNames).m
 const $ = id => document.getElementById(id);
 let lang = "cs", step = 0, verified = false;
 
+function isMarketplace(){return ["decathlon","amazon","kaufland"].includes($("retailer").value);}
+function syncWarrantyProgram(){
+  const marketplace=isMarketplace(), text=window.COMBO_MARKETPLACE[lang];
+  $("marketplaceProgram").classList.toggle("hidden",!marketplace);
+  document.querySelector("#extendedConsents > .warranty-program:not(#marketplaceProgram)").classList.toggle("hidden",marketplace);
+  document.querySelector(".social-proof-field").classList.toggle("hidden",marketplace);
+  $("socialProof").disabled=marketplace;
+  $("marketplaceTitle").textContent=text[0];
+  $("marketplaceInstructions").innerHTML=text[1];
+  const retailer=$("retailer").value, example=["decathlon","kaufland"].includes(retailer);
+  $("reviewExample").classList.toggle("hidden",!example);
+  if(example){
+    $("reviewExampleImage").src=`assets/review-example-${retailer}.png`;
+    $("reviewExampleImage").alt=window.COMBO_REVIEW_EXAMPLE[lang];
+    $("reviewExampleCaption").textContent=window.COMBO_REVIEW_EXAMPLE[lang];
+  }
+  const overrides={extendedText:text[0],pairingNote:text[3],socialPostConsent:text[2],actionRuleRegistration:text[4],actionRulePost:text[1],actionRuleActivation:text[3]};
+  for(const [key,value] of Object.entries(overrides))document.querySelectorAll(`[data-i18n="${key}"]`).forEach(node=>{node.innerHTML=marketplace?value:copy[lang][key];});
+}
+
 function setLanguage(nextLang){
   if(!copy[nextLang] || !lessons[nextLang])return;
   lang = nextLang; document.documentElement.lang = lang;
@@ -244,6 +264,7 @@ function setLanguage(nextLang){
   $("videoPanel").setAttribute("aria-label",copy[lang].videoHeading);
   document.querySelector(".language-grid").setAttribute("aria-label",copy[lang].chooseLanguage);
   $("formError").textContent="";
+  syncWarrantyProgram();
 }
 
 function startCourse(nextLang){
@@ -329,7 +350,9 @@ $("registrationForm").addEventListener("submit",async event=>{
   const email=$("email").value.trim();
   const retailer=$("retailer").value, otherRetailer=$("otherRetailer").value.trim();
   const type=document.querySelector('input[name="warranty"]:checked')?.value;
-  const socialProof=$("socialProof").value.trim();
+  const marketplace=isMarketplace();
+  // Pending evidence route, not a claim that the screenshot has been received.
+  const socialProof=marketplace?`Recenze ${retailer}: čeká na screenshot e-mailem na info@comboski.cz` : $("socialProof").value.trim();
   const marketingConsent=type==="extended"?$("newsletterConsent").checked:$("standardNewsletterConsent").checked;
   const submit=$("submitButton");
   $("newsletterError").classList.add("hidden");
@@ -338,7 +361,7 @@ $("registrationForm").addEventListener("submit",async event=>{
   if(retailer==="other"&&!otherRetailer){$("formError").textContent=copy[lang].retailerNameError;$("otherRetailer").focus();return;}
   if(!type){$("formError").textContent=copy[lang].formChoice;return;}
   if(type==="extended"&&socialProof.length<2){$("formError").textContent=copy[lang].formSocialProof;return;}
-  if(type==="extended"&&!$("warrantyTerms").checked){$("formError").textContent=copy[lang].formSocialPost;return;}
+  if(type==="extended"&&!$("warrantyTerms").checked){$("formError").textContent=marketplace?window.COMBO_MARKETPLACE[lang][2]:copy[lang].formSocialPost;return;}
   if(type==="extended"&&!$("newsletterConsent").checked){$("formError").textContent="";$("newsletterError").classList.remove("hidden");$("newsletterConsent").focus();return;}
   submit.disabled=true;submit.textContent=copy[lang].formSaving;$("formError").textContent="";
   let source="direct";
@@ -355,7 +378,7 @@ $("registrationForm").addEventListener("submit",async event=>{
     const result=await response.json();
     if(!response.ok||result.ok!==true)throw new Error(copy[lang].formSaveError);
     try{sessionStorage.removeItem("combo-pending-registration");}catch{}
-    $("registration").classList.add("hidden");$("success").classList.remove("hidden");$("successTitle").textContent=copy[lang].successTitle;$("successMessage").innerHTML=type==="extended"?copy[lang].extendedSuccess:copy[lang].standardSuccess;window.scrollTo({top:0,behavior:"smooth"});
+    $("registration").classList.add("hidden");$("success").classList.remove("hidden");$("successTitle").textContent=copy[lang].successTitle;$("successMessage").innerHTML=type==="extended"?(marketplace?window.COMBO_MARKETPLACE[lang][3]:copy[lang].extendedSuccess):copy[lang].standardSuccess;window.scrollTo({top:0,behavior:"smooth"});
   }catch(error){$("formError").textContent=copy[lang].formSaveError;}
   finally{submit.disabled=false;submit.textContent=copy[lang].submit;}
 });
@@ -365,6 +388,8 @@ function syncRetailerField(){
   $("otherRetailerField").classList.toggle("hidden",!other);
   $("otherRetailer").disabled=!other;
   $("otherRetailer").required=other;
+  $("warrantyTerms").checked=false;
+  syncWarrantyProgram();
 }
 $("retailer").addEventListener("change",syncRetailerField);
 $("registrationForm").addEventListener("reset",()=>queueMicrotask(syncRetailerField));
