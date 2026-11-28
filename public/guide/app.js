@@ -366,7 +366,7 @@ $("registrationForm").addEventListener("submit",async event=>{
   if(retailer==="other"&&!otherRetailer){$("formError").textContent=copy[lang].retailerNameError;$("otherRetailer").focus();return;}
   if(!type){$("formError").textContent=copy[lang].formChoice;return;}
   if(type==="extended"&&socialProof.length<2){$("formError").textContent=copy[lang].formSocialProof;return;}
-  if(type==="extended"&&!$("warrantyTerms").checked){$("formError").textContent=marketplace?window.COMBO_MARKETPLACE[lang][2]:copy[lang].formSocialPost;return;}
+  if(type==="extended"&&!$("warrantyTerms").checked){$("formError").textContent=marketplace?window.COMBO_MARKETPLACE[lang][2].replace(/<[^>]*>/g, ""):copy[lang].formSocialPost;return;}
   if(type==="extended"&&!$("newsletterConsent").checked){$("formError").textContent="";$("newsletterError").classList.remove("hidden");$("newsletterConsent").focus();return;}
   submit.disabled=true;submit.textContent=copy[lang].formSaving;$("formError").textContent="";
   let source="direct";
