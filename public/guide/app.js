@@ -236,7 +236,7 @@ function syncWarrantyProgram(){
   $("socialProof").disabled=marketplace;
   $("marketplaceTitle").textContent=text[0];
   $("marketplaceInstructions").innerHTML=text[1];
-  const retailer=$("retailer").value, example=["decathlon","kaufland"].includes(retailer);
+  const retailer=$("retailer").value, example=isMarketplace();
   $("reviewExample").classList.toggle("hidden",!example);
   if(example){
     $("reviewExampleImage").src=`assets/review-example-${retailer}.png`;
