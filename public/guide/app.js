@@ -330,6 +330,11 @@ $("quizQuestions").addEventListener("change",event=>{
 });
 document.querySelectorAll("[data-lang]").forEach(button=>button.addEventListener("click",()=>setLanguage(button.dataset.lang)));
 $("startButton").addEventListener("click",()=>startCourse(lang));
+$("testSkipButton").addEventListener("click",()=>{
+  for(const id of ["languageScreen","course","success"])$(id).classList.add("hidden");
+  $("registration").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+});
 function closeLanguageMenu(){ $("languageMenu").classList.add("hidden"); $("languageShortcut").setAttribute("aria-expanded","false"); }
 $("languageShortcut").addEventListener("click",()=>{
   $("languageMenu").classList.add("hidden");
